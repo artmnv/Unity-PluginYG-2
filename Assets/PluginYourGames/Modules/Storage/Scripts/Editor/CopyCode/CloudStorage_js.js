@@ -11,9 +11,7 @@ async function SaveCloud(jsonData, flush, requestID) {
     try {
         if (player == null)
             throw new Error('Player is not initialized');
-        await player.setData({
-            saves: [jsonData],
-        }, flush);
+        await player.setData(jsonData, flush);
         success = true;
     } catch (e) {
         console.warn('Save Cloud failed: ', e);
@@ -36,8 +34,8 @@ async function LoadCloud(reload = false) {
     try {
         if (ysdk == null)
             throw new Error('Yandex Games SDK is not initialized');
-        const data = await player.getData(["saves"]);
-        result = data.saves ? JSON.stringify(data.saves) : NO_DATA;
+        const data = await player.getData();
+        result = data ? JSON.stringify(data) : NO_DATA;
         success = true;
     } catch (e) {
         console.error('Load Cloud Error!', e);

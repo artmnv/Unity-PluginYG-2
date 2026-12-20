@@ -329,8 +329,6 @@ namespace YG.Insides
                 try
                 {
 #if YandexGamesPlatform_yg
-                    data = data.Remove(0, 2);
-                    data = data.Remove(data.Length - 2, 2);
                     data = data.Replace(@"\\\", '\u0002'.ToString());
                     data = data.Replace(@"\", "");
                     data = data.Replace('\u0002'.ToString(), @"\");
