@@ -86,7 +86,6 @@
 Docs/
 Tests/
 Assets/PluginYourGames/Example/Resources
-Assets/WebGLTemplates/YandexGames/Images
 
 # Разрешаем .meta папок
 !Assets/PluginYourGames.meta
@@ -121,6 +120,7 @@ Assets/WebGLTemplates/YandexGames/Images
 !Assets/PluginYourGames/Modules/Storage.meta
 !Assets/PluginYourGames/Modules/TV.meta
 !Assets/WebGLTemplates/YandexGames.meta
+!Assets/WebGLTemplates/YandexGames/Images.meta
 !Assets/WebGLTemplates/EmptyWebGL.meta
 
 # OS
