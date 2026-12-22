@@ -15,6 +15,6 @@ mergeInto(LibraryManager.library,
 
 	SaveCloud_js: function (jsonData, flush)
 	{
-		SaveCloud(UTF8ToString(jsonData), flush);
+		SaveCloud(JSON.parse(UTF8ToString(jsonData)), flush);
 	}
 });

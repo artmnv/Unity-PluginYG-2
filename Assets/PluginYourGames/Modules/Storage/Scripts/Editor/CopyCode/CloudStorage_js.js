@@ -6,9 +6,7 @@ function SaveCloud(jsonData, flush) {
         return;
     }
     try {
-        player.setData({
-            saves: [jsonData],
-        }, flush);
+        player.setData(jsonData, flush);
     } catch (e) {
         console.error('CRASH Save Cloud: ', e.message);
     }
@@ -21,9 +19,9 @@ function LoadCloud() {
             return;
         }
         try {
-            player.getData(["saves"]).then(data => {
-                if (data.saves) {
-                    Final(JSON.stringify(data.saves));
+            player.getData().then(data => {
+                if (data) {
+                    Final(JSON.stringify(data));
                 } else {
                     Final(NO_DATA);
                 }

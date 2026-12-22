@@ -83,7 +83,7 @@ function BuyPayments(id) {
         if (payments != null) {
             payments.purchase(id).then(() => {
                 LogStyledMessage('Purchase Success');
-                ConsumePurchase(id, true);
+                YG2Instance('OnPurchaseSuccess', id);
                 FocusGame();
             }).catch(e => {
                 console.error('Purchase Failed', e.message);
