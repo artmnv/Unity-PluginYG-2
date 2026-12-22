@@ -40,7 +40,7 @@
     </div>
     <div id="loading-cover" style="display:none;">
         <div id="unity-loading-bar">
-            <div id="unity-logo"><img src="Images/logo.png"></div>
+            <div id="unity-logo"><img src="Images/logo.png" style="border: solid 1px rgba(241, 220, 213, 0.7);"></div>
             <div id="unity-progress-bar-empty" style="display: none;">
                 <div id="unity-progress-bar-full"></div>
             </div>
@@ -51,11 +51,118 @@
     <!-- Additional body modules -->
 
     <script>
+        (function(){
+            const MAX_MESSAGE = 1800;
+            const MAX_STACK = 8000;
+            const MAX_LOGGED_ERRORS = 100;
+
+            const loggedErrors = new Set();
+
+            function makeKey(obj) {
+                return [
+                    obj.message || '',
+                    obj.filename || '',
+                    obj.line || '',
+                    obj.column || ''
+                ].join('|');
+            }
+
+            function shouldLog(key) {
+                if (loggedErrors.has(key)) {
+                    return false;
+                }
+                loggedErrors.add(key);
+                if (loggedErrors.size > MAX_LOGGED_ERRORS) {
+                    const first = loggedErrors.values().next().value;
+                    loggedErrors.delete(first);
+                }
+                return true;
+            }
+
+
+            function truncate(str, max) {
+                if (!str) return '';
+                str = String(str);
+                return str.length > max ? str.slice(0, max) : str;
+            }
+
+            function send(goal, data){
+                if (typeof ym === 'function') {
+                    ym(window.yandexMetricaCounterId, 'reachGoal', goal, data);
+                }
+            }
+
+            window.addEventListener('error', function(e){
+                const key = makeKey({
+                    message: e.message,
+                    filename: e.filename,
+                    line: e.lineno,
+                    column: e.colno
+                });
+                if (!shouldLog(key)) return;
+
+                send('log_js_error', {
+                    message: truncate(e.message, MAX_MESSAGE),
+                    filename: String(e.filename || ''),
+                    line: e.lineno || null,
+                    column: e.colno || null,
+                    stack: truncate(e.error && e.error.stack ? e.error.stack : '', MAX_STACK)
+                });
+            });
+
+            window.addEventListener('unhandledrejection', function(e){
+                const reason = e.reason || {};
+                const key = makeKey({
+                    message: reason.message || reason
+                });
+                if (!shouldLog(key)) return;
+
+                send('log_js_unhandled_promise', {
+                    message: truncate(reason.message || reason, MAX_MESSAGE),
+                    stack: truncate(reason.stack || '', MAX_STACK)
+                });
+            });
+
+            const origErr = console.error, origWarn = console.warn;
+            console.error = function(...args){
+                try {
+                    const msg = truncate(args.map(String).join(' '), MAX_MESSAGE);
+                    if (shouldLog(msg)) {
+                        send('log_js_console_error', { message: msg });
+                    }
+                } catch(_) {}
+                return origErr.apply(console, args);
+            };
+            console.warn = function(...args){
+                try {
+                    const msg = truncate(args.map(String).join(' '), MAX_MESSAGE);
+                    if (shouldLog(msg)) {
+                        send('log_js_console_warn', { message: msg });
+                    }
+                } catch(_) {}
+                return origWarn.apply(console, args);
+            };
+        })();
+    </script>
+
+    <script>
+        let dataFile = "/{{{ DATA_FILENAME }}}";
+        let astcDataFile =  "/{{ DATA_ASTC_FILENAME }}";
+        if (astcDataFile !== "/{{ DATA_ASTC_FILENAME }}") {
+            let c = document.createElement("canvas");
+            let gl = c.getContext("webgl");
+            let gl2 = c.getContext("webgl2");
+            if ((gl && gl.getExtension('WEBGL_compressed_texture_astc')) || (gl2 &&
+                gl2.getExtension('WEBGL_compressed_texture_astc'))) {
+                dataFile = astcDataFile;
+            }
+        }
+
         const hideFullScreenButton = "";
         const buildUrl = "Build";
         const loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
         const config = {
-            dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+            dataUrl: buildUrl + dataFile,
             frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
             codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
             #if MEMORY_FILENAME
